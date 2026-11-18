@@ -1,6 +1,6 @@
 # YOLO26 Inference on Azure
 
-[![CI](https://github.com/Eudora826/yolo26-inference-azure/actions/workflows/ci.yml/badge.svg)](https://github.com/Eudora826/yolo26-inference-azure/actions/workflows/ci.yml)
+[![CI](https://github.com/Eudora826/YOLO26-monitoring-Azure/actions/workflows/ci.yml/badge.svg)](https://github.com/Eudora826/YOLO26-monitoring-Azure/actions/workflows/ci.yml)
 
 > **Status:** the service currently runs YOLOv8 with PyTorch and is deployed
 > locally with Docker Compose. Moving to YOLO26 with ONNX Runtime and deploying
@@ -184,7 +184,7 @@ Everything is an environment variable — no rebuild needed.
 | `RESULT_URL_TTL_SECONDS` | `900` | Lifetime of the read-only SAS link that `/jobs/{id}/result` redirects to on `blob` |
 | `JOBS_DIR` | system temp dir | Root directory of the `local` storage backend |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | *(empty = tracing off)* | OTLP gRPC endpoint, `host:port`, no scheme |
-| `OTEL_SERVICE_NAME` | `yolo-inference-platform` | Name reported to the tracing backend |
+| `OTEL_SERVICE_NAME` | `YOLO26-monitoring-Azure` | Name reported to the tracing backend |
 
 ---
 
@@ -341,7 +341,7 @@ docs/images/    screenshots used in this README
 This repository continues two earlier versions, kept as snapshots:
 
 - [yolo-inference-service](https://github.com/Eudora826/yolo-inference-service): v1, a containerized FastAPI + YOLOv8 detection API.
-- [yolo-inference-platform](https://github.com/Eudora826/yolo-inference-platform): v2, which added Prometheus metrics, Grafana dashboards, OpenTelemetry tracing and alerting. This repository starts from its history.
+- [YOLOv8-FastAPI-monitoring](https://github.com/Eudora826/YOLOv8-FastAPI-monitoring) (formerly yolo-inference-platform): v2, which added Prometheus metrics, Grafana dashboards, OpenTelemetry tracing and alerting. This repository starts from its history.
 
 ## License
 

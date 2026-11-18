@@ -14,7 +14,9 @@
 # must exist even under a bare docker run; traces only make sense once a
 # backend aggregates them, and the Collector decouples that backend.
 
-name: yolo-inference-platform
+# Compose project names must be lowercase, so this is the lowercase form of
+# the service name YOLO26-monitoring-Azure.
+name: yolo26-monitoring-azure
 
 services:
   # ---------------------------------------------------------------------
@@ -35,7 +37,7 @@ services:
       # Tracing is enabled only when this is set. Without it tracing.py does
       # nothing, so the image can also run on its own with docker run.
       OTEL_EXPORTER_OTLP_ENDPOINT: otel-collector:4317
-      OTEL_SERVICE_NAME: yolo-inference-platform
+      OTEL_SERVICE_NAME: YOLO26-monitoring-Azure
       JOB_RETENTION_MINUTES: "60"
     healthcheck:
       # The slim image has no curl; the bundled Python is more reliable anyway.
