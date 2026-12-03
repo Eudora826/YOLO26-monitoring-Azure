@@ -1,8 +1,10 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-export/
 venv/
 *.pt
+*.onnx
 .pytest_cache/
 .ruff_cache/
 .DS_Store

@@ -1,0 +1,11 @@
+# Only for exporting the model (tools/). Installed in its own environment,
+# .venv-export, so it cannot change the versions the service runs on.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.6.0+cpu
+torchvision==0.21.0+cpu
+ultralytics==8.4.226  # YOLO26 needs 8.4 or later
+onnx==1.23.2
+onnxslim==0.1.98
+onnxruntime==1.32.0
+numpy==1.26.4            # same as requirements.txt
+opencv-python==4.10.0.84  # same as requirements.txt

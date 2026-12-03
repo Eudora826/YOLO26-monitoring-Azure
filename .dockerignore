@@ -5,6 +5,7 @@ __pycache__/
 tests/
 *.md
 .venv/
+.venv-export/
 venv/
 # The Dockerfile fetches the weights at build time instead of copying them
 # from the build context, so yolov8n.pt needs no exception here.
@@ -13,5 +14,6 @@ venv/
 # the repo root (see build.context in docker-compose.yml), so it shares this
 # .dockerignore with the main image, and excluding them breaks its COPY.
 *.pt
+*.onnx
 .pytest_cache/
 *.mp4
