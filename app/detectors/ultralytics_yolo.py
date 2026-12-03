@@ -3,31 +3,26 @@ import os
 import time
 from typing import Dict, List, Optional, Tuple
 
+import ultralytics
 from ultralytics import YOLO
 
 
-class Detector:
+class UltralyticsDetector:
+    """YOLOv8 on PyTorch, through the ultralytics package."""
+
     def __init__(self, model_path: str = "yolov8n.pt"):
         # yolov8n is the smallest model; weights download on first use.
-        self.model_path = model_path
+        self.model_name = os.path.basename(model_path)
+        self.runtime_version = ultralytics.__version__
         self.model = YOLO(model_path)
         # A file name is only a label: the same name can hold different
         # weights after a re-export. The content hash identifies them.
         self.sha256 = _file_sha256(model_path)
+        self.device = str(self.model.device or "cpu")
 
     @property
     def names(self) -> Dict[int, str]:
         return self.model.names
-
-    def class_ids_for(self, class_names: List[str]) -> List[int]:
-        """Map class names to model class ids. Raises ValueError on unknown names."""
-        by_name = {name: cls_id for cls_id, name in self.names.items()}
-        unknown = [n for n in class_names if n not in by_name]
-        if unknown:
-            raise ValueError(
-                "unknown class name(s): {}".format(", ".join(sorted(unknown)))
-            )
-        return [by_name[n] for n in class_names]
 
     def predict(
         self,

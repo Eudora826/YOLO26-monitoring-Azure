@@ -9,7 +9,6 @@ from typing import Deque, Dict, List, Optional
 
 import cv2
 import numpy as np
-import ultralytics
 from fastapi import (
     BackgroundTasks,
     Depends,
@@ -26,7 +25,7 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from PIL import Image, UnidentifiedImageError
 
 from app import config, jobs, metrics, tracing
-from app.detector import Detector
+from app.detectors import Detector, class_ids_for, create_detector
 from app.drawing import draw_detections
 from app.schemas import (
     HealthResponse,
@@ -50,7 +49,7 @@ app = FastAPI(
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 
 # Lazy-loaded singleton: /health stays fast and tests can mock the detector.
-_detector = None
+_detector: Optional[Detector] = None
 
 
 def get_detector() -> Detector:
@@ -60,12 +59,12 @@ def get_detector() -> Detector:
         # it happens once, on whichever unlucky request arrives first. Worth a
         # gauge: it explains that one outlier in the latency histogram.
         t0 = time.perf_counter()
-        _detector = Detector(config.model_path())
+        _detector = create_detector(config.model_path())
         metrics.MODEL_LOAD_SECONDS.set(time.perf_counter() - t0)
         metrics.set_model_info(
-            os.path.basename(_detector.model_path),
-            ultralytics.__version__,
-            str(_detector.model.device or "cpu"),
+            _detector.model_name,
+            _detector.runtime_version,
+            _detector.device,
         )
     return _detector
 
@@ -224,7 +223,7 @@ def parse_classes(classes: Optional[str]) -> Optional[List[int]]:
     if not names:
         return None
     try:
-        return get_detector().class_ids_for(names)
+        return class_ids_for(get_detector(), names)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -254,12 +253,12 @@ def health():
 def model_info():
     detector = get_detector()
     return {
-        "model_name": os.path.basename(detector.model_path),
+        "model_name": detector.model_name,
         "task": "detect",
         "num_classes": len(detector.names),
         "class_names": detector.names,
-        "ultralytics_version": ultralytics.__version__,
-        "device": str(detector.model.device or "cpu"),
+        "ultralytics_version": detector.runtime_version,
+        "device": detector.device,
     }
 
 
@@ -284,7 +283,7 @@ async def predict(
     with tracing.span(
         "model.inference",
         **{
-            "model.name": os.path.basename(get_detector().model_path),
+            "model.name": get_detector().model_name,
             "model.conf_threshold": conf,
             "model.iou_threshold": iou,
             "image.width": image.width,
@@ -300,7 +299,7 @@ async def predict(
     detector = get_detector()
     return {
         "request_id": request.state.request_id,
-        "model_version": os.path.basename(detector.model_path),
+        "model_version": detector.model_name,
         "model_sha256": detector.sha256,
         "git_sha": config.git_sha(),
         # Echo what inference actually used, so a response still explains
@@ -337,7 +336,7 @@ async def predict_annotated(
     with tracing.span(
         "model.inference",
         **{
-            "model.name": os.path.basename(get_detector().model_path),
+            "model.name": get_detector().model_name,
             "model.conf_threshold": conf,
             "image.width": image.width,
             "image.height": image.height,

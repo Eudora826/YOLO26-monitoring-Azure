@@ -50,7 +50,7 @@ def test_model_info():
     response = client.get("/model/info")
     assert response.status_code == 200
     body = response.json()
-    assert body["model_name"] == "yolov8n.pt"
+    assert body["model_name"] == "fake-model"
     assert body["num_classes"] == len(body["class_names"])
     assert "person" in body["class_names"].values()
 
@@ -67,7 +67,7 @@ def test_predict_response_shape():
     assert response.status_code == 200
     body = response.json()
     assert body["count"] == len(body["detections"])
-    assert body["model_version"] == "yolov8n.pt"
+    assert body["model_version"] == "fake-model"
     assert re.fullmatch(r"[0-9a-f]{12}", body["model_sha256"])
     # Tests run without a build, so nothing sets GIT_SHA.
     assert body["git_sha"] == "unknown"
@@ -86,7 +86,7 @@ def test_predict_echoes_default_params():
     }
 
 
-def test_predict_echoes_requested_params(monkeypatch):
+def test_predict_echoes_requested_params(monkeypatch, fake_detector):
     monkeypatch.setenv("GIT_SHA", "abc1234")
     body = post_predict(
         sample_bytes(), conf=0.9, iou=0.3, max_det=5, classes="cat, dog"
@@ -95,6 +95,10 @@ def test_predict_echoes_requested_params(monkeypatch):
         "conf": 0.9, "iou": 0.3, "max_det": 5, "classes": ["cat", "dog"],
     }
     assert body["git_sha"] == "abc1234"
+    # Not only echoed: the model must have received the same values.
+    assert fake_detector.calls == [
+        {"conf": 0.9, "iou": 0.3, "max_det": 5, "classes": [15, 16]}
+    ]
 
 
 def test_sample_image_actually_detects_something():
@@ -112,7 +116,7 @@ def test_predict_conf_threshold_is_applied():
 def test_predict_class_filter():
     kept = post_predict(sample_bytes(), classes="cat")
     assert kept.status_code == 200
-    assert all(d["class"] == "cat" for d in kept.json()["detections"])
+    assert {d["class"] for d in kept.json()["detections"]} == {"cat"}
 
     # Filtering to a class the image does not contain must return nothing,
     # rather than silently ignoring the filter.

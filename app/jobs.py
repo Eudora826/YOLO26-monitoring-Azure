@@ -24,6 +24,7 @@ from typing import Dict, List, Optional
 import cv2
 
 from app import metrics, tracing
+from app.detectors import Detector
 from app.drawing import draw_detections
 from app.storage import get_storage
 
@@ -73,7 +74,7 @@ def get_job(job_id: str) -> Optional[Job]:
 
 def process_job(
     job_id: str,
-    detector,
+    detector: Detector,
     conf: float,
     iou: float,
     classes: Optional[List[int]],
@@ -130,7 +131,7 @@ def process_job(
             metrics.VIDEO_JOB_DURATION.observe(time.perf_counter() - started)
 
 
-def _annotate(job: Job, input_path: str, output_path: str, detector,
+def _annotate(job: Job, input_path: str, output_path: str, detector: Detector,
               conf: float, iou: float, classes: Optional[List[int]],
               max_det: int) -> None:
     """Run detection on every frame of input_path and write the boxed video."""

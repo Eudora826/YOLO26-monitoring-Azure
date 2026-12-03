@@ -1,10 +1,13 @@
-"""Shared test helpers: access to Azurite for the Blob storage tests."""
+"""Shared test helpers: a fake model for every test, and access to Azurite."""
 
 import os
 import socket
 import uuid
 
 import pytest
+
+from app import main as service
+from tests.fake_detector import FakeDetector
 
 # The well-known Azurite development account, published by Microsoft. Only
 # valid for the emulator; not a secret.
@@ -14,6 +17,14 @@ AZURITE_CONNECTION_STRING = (
     "K1SZFPTOtr/KBHBeksoGMGw==;"
     "BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;"
 )
+
+
+@pytest.fixture(autouse=True)
+def fake_detector(monkeypatch):
+    """Every API test runs on FakeDetector, so none needs model weights."""
+    fake = FakeDetector()
+    monkeypatch.setattr(service, "_detector", fake)
+    return fake
 
 
 def _azurite_running() -> bool:

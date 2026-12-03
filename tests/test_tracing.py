@@ -79,7 +79,7 @@ def test_inference_span_carries_diagnostic_attributes(spans):
     # a span is a discrete event, not an aggregated time series.
     assert span.attributes["image.width"] > 0
     assert span.attributes["image.height"] > 0
-    assert span.attributes["model.name"] == "yolov8n.pt"
+    assert span.attributes["model.name"] == "fake-model"
     assert "detections.count" in span.attributes
 
 

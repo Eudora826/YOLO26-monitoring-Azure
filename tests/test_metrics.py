@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 from prometheus_client import REGISTRY
 
 from app import main as service
+from tests.fake_detector import SlowLoadingDetector
 
 client = TestClient(service.app)
 
@@ -122,7 +123,10 @@ def test_annotated_endpoint_records_the_same_model_metrics():
     assert value("inference_duration_seconds_count", labels) == before + 1
 
 
-def test_model_load_time_is_recorded():
+def test_model_load_time_is_recorded(monkeypatch):
+    monkeypatch.setattr(service, "_detector", None)
+    monkeypatch.setattr(service, "create_detector", SlowLoadingDetector)
+    service.metrics.MODEL_LOAD_SECONDS.set(0)
     client.post("/predict", files=image_file())  # forces the lazy load
     assert value("model_load_duration_seconds") > 0
 

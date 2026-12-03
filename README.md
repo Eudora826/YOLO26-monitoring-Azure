@@ -332,7 +332,7 @@ SAS links are signed with the account key rather than a managed identity.
 app/            the service — routes, detector, jobs, metrics, tracing
 deploy/         prometheus, grafana provisioning, otel collector config
 loadgen/        traffic generator (compose profile "demo")
-tests/          64 tests, including span assertions and Blob tests against Azurite
+tests/          78 tests, including span assertions and Blob tests against Azurite
 docs/images/    screenshots used in this README
 ```
 
