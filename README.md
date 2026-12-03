@@ -345,4 +345,8 @@ This repository continues two earlier versions, kept as snapshots:
 
 ## License
 
-MIT
+The code in this repository is MIT. The models and the `ultralytics` package
+are not: both are by Ultralytics, under
+[AGPL-3.0](https://github.com/ultralytics/ultralytics/blob/main/LICENSE).
+This includes `yolo26n.onnx` in this repository's releases, which is converted
+from the Ultralytics YOLO26n weights.
