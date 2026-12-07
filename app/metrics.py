@@ -181,11 +181,11 @@ def observe_inference(detections, elapsed_ms: float, source: str) -> None:
         DETECTION_CONFIDENCE.observe(det["confidence"])
 
 
-def set_model_info(model_name: str, ultralytics_version: str, device: str) -> None:
+def set_model_info(model_name: str, runtime: str, device: str) -> None:
     """Publish static facts about the loaded model. Values must be strings."""
     MODEL_INFO.info({
         "model_name": model_name,
-        "ultralytics_version": ultralytics_version,
+        "runtime": runtime,
         "device": device,
     })
 

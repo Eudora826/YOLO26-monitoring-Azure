@@ -33,7 +33,9 @@ class PredictParams(BaseModel):
     """The parameters inference actually ran with, defaults included."""
 
     conf: float = Field(examples=[0.25])
-    iou: float = Field(examples=[0.45])
+    iou: Optional[float] = Field(
+        examples=[0.45], description="null when the model does not use NMS"
+    )
     max_det: int = Field(examples=[100])
     classes: Optional[List[str]] = Field(
         default=None, description="Class filter; null means all classes"
@@ -67,7 +69,7 @@ class ModelInfo(BaseModel):
     task: str = Field(examples=["detect"])
     num_classes: int
     class_names: Dict[int, str]
-    ultralytics_version: str
+    runtime: str = Field(examples=["onnxruntime 1.32.0"])
     device: str = Field(examples=["cpu"])
 
 

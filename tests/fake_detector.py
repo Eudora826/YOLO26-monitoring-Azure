@@ -18,8 +18,9 @@ _RESULTS = [
 class FakeDetector:
     model_name = "fake-model"
     sha256 = "0123456789ab"
-    runtime_version = "fake-1.0"
+    runtime = "fake 1.0"
     device = "cpu"
+    uses_iou = True
 
     def __init__(self, model_path: str = ""):
         self.calls: List[dict] = []  # arguments of every predict() call

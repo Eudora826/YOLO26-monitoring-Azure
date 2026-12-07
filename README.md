@@ -106,7 +106,8 @@ collector endpoint is configured.
 | GET | `/metrics` | Prometheus exposition format |
 
 All inference endpoints accept `conf`, `iou`, `classes` and `max_det` as query
-parameters.
+parameters. `iou` controls NMS, the removal of duplicate boxes. YOLO26 does not
+use NMS, so with that model `iou` has no effect and responses report it as `null`.
 
 ```bash
 # JSON detections, only dogs above 0.4 confidence
@@ -153,7 +154,7 @@ reasoning is in the docstring of [app/metrics.py](app/metrics.py).
 | `detections_per_image` | Histogram | — | **Drift sentinel.** 3–5 objects/image dropping to 0.2 means something upstream changed |
 | `detection_confidence` | Histogram | — | The other half of the drift signal |
 | `model_load_duration_seconds` | Gauge | — | Explains the one outlier in the latency histogram |
-| `model_info` | Info | model_name, version, device | Which model produced these numbers |
+| `model_info` | Info | model_name, runtime, device | Which model produced these numbers |
 
 ### Async video jobs
 
@@ -172,7 +173,7 @@ Everything is an environment variable — no rebuild needed.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MODEL_PATH` | `yolov8n.pt` | YOLO weights to load |
+| `MODEL_PATH` | `yolov8n.pt` | Model to load; `.onnx` runs on ONNX Runtime, anything else on PyTorch |
 | `API_KEY` | *(empty = disabled)* | If set, inference requires `X-API-Key` |
 | `RATE_LIMIT_PER_MINUTE` | `0` *(disabled)* | Per-client limit on inference endpoints |
 | `MAX_UPLOAD_MB` | `20` | Image upload size limit |
@@ -332,7 +333,7 @@ SAS links are signed with the account key rather than a managed identity.
 app/            the service — routes, detector, jobs, metrics, tracing
 deploy/         prometheus, grafana provisioning, otel collector config
 loadgen/        traffic generator (compose profile "demo")
-tests/          78 tests, including span assertions and Blob tests against Azurite
+tests/          98 tests, including span assertions and Blob tests against Azurite
 docs/images/    screenshots used in this README
 ```
 

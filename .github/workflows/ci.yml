@@ -9,6 +9,8 @@ on:
 env:
   # Weights stay out of git (6.3 MB binary) and are downloaded when needed
   WEIGHTS_URL: https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt
+  ONNX_URL: https://github.com/Eudora826/YOLO26-monitoring-Azure/releases/download/yolo26n-onnx-v1/yolo26n.onnx
+  ONNX_SHA256: 57c065c83ed5601cfdfe7df3e66c30d85d9024876d5c07d929eb28ffd4417b5d
 
 # Runners are pinned to ubuntu-24.04 rather than ubuntu-latest: that label
 # moves on GitHub's schedule (to Ubuntu 26 from 2026-10-19), so CI could turn
@@ -42,7 +44,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt -r requirements-dev.txt
       - name: Download model weights
-        run: wget -q "$WEIGHTS_URL"
+        run: |
+          wget -q "$WEIGHTS_URL"
+          wget -q "$ONNX_URL"
+          echo "$ONNX_SHA256  yolo26n.onnx" | sha256sum --check
       # The Blob storage tests run against Azurite, the local emulator. Started
       # with docker run rather than as a service container, because the
       # emulator needs command-line flags and services cannot set a command.

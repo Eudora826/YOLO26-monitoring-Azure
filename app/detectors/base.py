@@ -5,6 +5,8 @@ the backend can change (PyTorch, ONNX Runtime) without any change to the
 code that uses it.
 """
 
+import hashlib
+import os
 from typing import Dict, List, Optional, Protocol, Tuple, Union
 
 import numpy as np
@@ -24,8 +26,9 @@ class Detector(Protocol):
 
     model_name: str  # label for humans, e.g. the weights file name
     sha256: str  # first 12 hex chars of the weights hash, or "unknown"
-    runtime_version: str  # version of the library that runs the model
+    runtime: str  # library that runs the model, with its version
     device: str
+    uses_iou: bool  # False when the model needs no NMS and ignores iou
 
     @property
     def names(self) -> Dict[int, str]:
@@ -60,3 +63,14 @@ def class_ids_for(detector: Detector, class_names: List[str]) -> List[int]:
             "unknown class name(s): {}".format(", ".join(sorted(unknown)))
         )
     return [by_name[n] for n in class_names]
+
+
+def file_sha256(path: str, length: int = 12) -> str:
+    """Short SHA-256 of a weights file, or "unknown" if it is not on disk."""
+    if not os.path.isfile(path):
+        return "unknown"
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()[:length]

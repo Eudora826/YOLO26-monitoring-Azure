@@ -63,7 +63,7 @@ def get_detector() -> Detector:
         metrics.MODEL_LOAD_SECONDS.set(time.perf_counter() - t0)
         metrics.set_model_info(
             _detector.model_name,
-            _detector.runtime_version,
+            _detector.runtime,
             _detector.device,
         )
     return _detector
@@ -229,7 +229,8 @@ def parse_classes(classes: Optional[str]) -> Optional[List[int]]:
 
 
 CONF = Query(0.25, ge=0.0, le=1.0, description="confidence threshold")
-IOU = Query(0.45, ge=0.0, le=1.0, description="NMS IoU threshold")
+IOU = Query(0.45, ge=0.0, le=1.0, description="NMS IoU threshold; ignored by "
+            "models without NMS, which report it as null")
 CLASSES = Query(None, description="comma-separated class names, e.g. person,dog")
 MAX_DET = Query(100, ge=1, le=300, description="maximum detections per image")
 
@@ -257,7 +258,7 @@ def model_info():
         "task": "detect",
         "num_classes": len(detector.names),
         "class_names": detector.names,
-        "ultralytics_version": detector.runtime_version,
+        "runtime": detector.runtime,
         "device": detector.device,
     }
 
@@ -285,7 +286,6 @@ async def predict(
         **{
             "model.name": get_detector().model_name,
             "model.conf_threshold": conf,
-            "model.iou_threshold": iou,
             "image.width": image.width,
             "image.height": image.height,
         },
@@ -306,7 +306,7 @@ async def predict(
         # itself after the server-side defaults change.
         "params": {
             "conf": conf,
-            "iou": iou,
+            "iou": iou if detector.uses_iou else None,
             "max_det": max_det,
             "classes": parse_class_names(classes),
         },

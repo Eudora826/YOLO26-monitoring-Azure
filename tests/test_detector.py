@@ -14,17 +14,19 @@ from app.detectors import class_ids_for, create_detector
 from tests.fake_detector import FakeDetector
 
 ROOT = Path(__file__).resolve().parent.parent
-WEIGHTS = ROOT / "yolov8n.pt"
+WEIGHTS = {"ultralytics": ROOT / "yolov8n.pt", "onnx": ROOT / "yolo26n.onnx"}
 
 
-@pytest.fixture(scope="module", params=["fake", "ultralytics"])
+@pytest.fixture(scope="module", params=["fake", "ultralytics", "onnx"])
 def detector(request):
     if request.param == "fake":
         return FakeDetector()
-    if not WEIGHTS.is_file():
-        pytest.skip("yolov8n.pt is not on disk")
-    pytest.importorskip("ultralytics")
-    return create_detector(str(WEIGHTS))
+    weights = WEIGHTS[request.param]
+    if not weights.is_file():
+        pytest.skip("{} is not on disk".format(weights.name))
+    if request.param == "ultralytics":
+        pytest.importorskip("ultralytics")
+    return create_detector(str(weights))
 
 
 @pytest.fixture(scope="module")
@@ -35,8 +37,9 @@ def image():
 
 def test_metadata(detector):
     for value in (detector.model_name, detector.sha256,
-                  detector.runtime_version, detector.device):
+                  detector.runtime, detector.device):
         assert isinstance(value, str) and value
+    assert isinstance(detector.uses_iou, bool)
     assert "cat" in detector.names.values()
 
 

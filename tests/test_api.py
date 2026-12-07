@@ -53,6 +53,7 @@ def test_model_info():
     assert body["model_name"] == "fake-model"
     assert body["num_classes"] == len(body["class_names"])
     assert "person" in body["class_names"].values()
+    assert body["runtime"] == "fake 1.0"
 
 
 def test_index_page():
@@ -99,6 +100,13 @@ def test_predict_echoes_requested_params(monkeypatch, fake_detector):
     assert fake_detector.calls == [
         {"conf": 0.9, "iou": 0.3, "max_det": 5, "classes": [15, 16]}
     ]
+
+
+def test_iou_is_null_when_the_model_does_not_use_it(fake_detector, monkeypatch):
+    monkeypatch.setattr(fake_detector, "uses_iou", False)
+    response = post_predict(sample_bytes(), iou=0.3)
+    assert response.status_code == 200
+    assert response.json()["params"]["iou"] is None
 
 
 def test_sample_image_actually_detects_something():
